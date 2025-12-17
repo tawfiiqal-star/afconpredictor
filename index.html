@@ -1,0 +1,429 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AFCON 2025 Predictor (AR/EN)</title>
+  <style>
+    :root{
+      --green:#0f5f3a; /* dark green */
+      --gold:#c79b2e;
+      --card:#0b4428;
+      --muted:#e6efe8;
+      --bg:#072913;
+      --accent:#efefef;
+      font-family: Inter, system-ui, Arial, sans-serif;
+    }
+    body{margin:0;background:linear-gradient(180deg,var(--green),#0b5f36);color:var(--accent);}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between}
+    h1{margin:0;font-size:20px}
+    .lang-switch{background:transparent;border:1px solid rgba(255,255,255,0.12);padding:6px 10px;border-radius:8px;cursor:pointer}.card{background:linear-gradient(180deg,rgba(0,0,0,0.15),rgba(0,0,0,0.08));padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.35);}
+
+.center{display:flex;gap:10px;align-items:center}
+
+.hero{display:flex;gap:20px;margin-top:18px}
+.hero .intro{flex:1}
+
+.btn{background:var(--gold);color:#08220b;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+
+/* group grid */
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.group{background:rgba(0,0,0,0.12);padding:12px;border-radius:10px}
+.group h3{margin:0 0 8px 0;font-size:16px;color:var(--muted)}
+.team{display:flex;justify-content:space-between;padding:6px 4px;border-radius:6px;margin-bottom:6px;background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(0,0,0,0.02));}
+
+.matches{margin-top:12px}
+.match{display:flex;align-items:center;gap:8px;padding:8px;background:rgba(0,0,0,0.06);border-radius:8px;margin-bottom:8px}
+.match .teams{flex:1;display:flex;gap:8px;align-items:center}
+.match .controls{display:flex;gap:6px}
+.small{font-size:13px;opacity:0.9}
+
+/* bracket */
+.bracket{margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.round{background:rgba(0,0,0,0.06);padding:8px;border-radius:8px}
+.slot{padding:8px;background:rgba(255,255,255,0.03);border-radius:6px;margin-bottom:8px}
+
+footer{margin-top:20px;text-align:center;opacity:0.9}
+
+input[type=number]{width:56px;padding:6px;border-radius:6px;border:none}
+input[type=text]{padding:8px;border-radius:8px;border:none;width:220px}
+
+.notice{background:rgba(0,0,0,0.18);padding:10px;border-radius:8px;margin-top:12px}
+
+.hidden{display:none}
+
+@media (max-width:900px){.groups{grid-template-columns:repeat(2,1fr)}.hero{flex-direction:column}}
+@media (max-width:600px){.groups{grid-template-columns:1fr}.container{padding:12px}}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="display:flex;gap:12px;align-items:center">
+        <img src="" alt="logo" style="width:46px;height:46px;border-radius:8px;background:var(--card)">
+        <div>
+          <h1 id="title">AFCON 2025 Predictor</h1>
+          <div class="small" id="subtitle">Predict from groups to final — Arabic & English</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="lang-switch" id="langBtn">AR</button>
+      </div>
+    </header><main>
+  <section class="card hero" id="landing">
+    <div class="intro">
+      <h2 id="welcome">Welcome — توقع البطولة</h2>
+      <p class="small" id="desc">Enter your name, predict group matches (quick buttons) then move to knockouts. All data is saved privately to the organizer (Google Sheet).</p>
+
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" id="visitorName" placeholder="Your Name"><br><label>Email:</label><input type="email" id="visitorEmail"" placeholder="Your name / اسمك" />
+        <button class="btn" id="startBtn">Start Predicting</button>
+      </div>
+
+      <div class="notice small" id="note">Your predictions are private — only the organizer sees them.</div>
+    </div>
+    <div style="width:320px">
+      <img src="" alt="cup" style="width:100%;height:220px;object-fit:cover;border-radius:8px;background:#093">
+    </div>
+  </section>
+
+  <section id="predictSection" class="hidden">
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="grpTitle">Group Stage — مرحلة المجموعات</h3>
+        <div>
+          <button class="btn" id="toKnockouts">Proceed to Knockouts</button>
+          <button class="btn" id="saveBtn" style="background:transparent;color:var(--accent);border:1px solid rgba(255,255,255,0.08);margin-left:8px">Save to Sheet</button>
+        </div>
+      </div>
+
+      <div class="groups" id="groupsContainer"></div>
+
+      <div class="matches card" id="groupMatches"></div>
+
+    </div>
+
+    <div class="card" id="knockoutCard" style="margin-top:14px">
+      <h3 id="koTitle">Knockouts — نظام الأدوار</h3>
+      <div class="bracket" id="bracket"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="small">Built for quick hosting on GitHub Pages / Netlify • Replace the Google script URL in the top of the HTML to enable saving.</div>
+</footer>
+
+  </div><script>
+/**************************
+ * CONFIG — ضع هنا رابط Google Apps Script (Web app) الذي يستقبل POST
+ * HOW-TO (quick):
+ * 1) Create a Google Sheet -> Extensions > Apps Script
+ * 2) Paste a small doPost script that appends POST JSON to the sheet
+ * 3) Deploy > New deployment > Web app > Anyone, even anonymous (or your Google account)
+ * 4) Copy web app URL and paste below.
+ **************************/
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbytykUEzNWfeTGS8vXBzqjuLp7KLQSWfOdKDSyDgsizwPeXA_RwI7MGrAxVZcztTBqTzQ/exec";
+
+// Organizer email (optional) — only you can view sheet entries since it's your sheet
+const ORGANIZER = "you@your.email";
+
+// Language state
+let LANG = 'EN'; // or 'AR'
+
+// Teams from the provided image (extracted)
+const GROUPS = {
+  A: ['Morocco','Mali','Zambia','Comoros'],
+  B: ['Egypt','South Africa','Angola','Zimbabwe'],
+  C: ['Nigeria','Tunisia','Uganda','Tanzania'],
+  D: ['Senegal','DR Congo','Benin','Botswana'],
+  E: ['Algeria','Burkina Faso','Equatorial Guinea','Sudan'],
+  F: ["Côte d'Ivoire","Cameroon","Gabon","Mozambique"]
+};
+
+// State
+let visitor = {name:'',lang:LANG};
+let groupMatches = []; // will hold {id,group,home,away,homeScore,awayScore,result}
+let knockout = {}; // store knockout slots and results
+
+// Utility: generate round-robin matches for each group (6 matches)
+function generateGroupMatches(){
+  groupMatches = [];
+  let id=1;
+  for(const g in GROUPS){
+    const teams = GROUPS[g];
+    // pairs: 0-1,2-3,0-2,1-3,0-3,1-2
+    const pairs = [[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]];
+    pairs.forEach(p=>{
+      groupMatches.push({id:'G'+g+'_'+id,group:g,home:teams[p[0]],away:teams[p[1]],homeScore:null,awayScore:null,result:null});
+      id++;
+    });
+  }
+}
+
+// Render groups list and quick match controls
+function renderGroups(){
+  const gc = document.getElementById('groupsContainer');
+  gc.innerHTML='';
+  for(const g in GROUPS){
+    const card = document.createElement('div'); card.className='group card';
+    const title = document.createElement('h3'); title.textContent = (LANG==='EN'? 'Group ':'المجموعة ')+g;
+    card.appendChild(title);
+    GROUPS[g].forEach(t=>{
+      const row = document.createElement('div'); row.className='team';
+      const name = document.createElement('div'); name.textContent = t;
+      const placeholder = document.createElement('div'); placeholder.className='small'; placeholder.textContent = '';
+      row.appendChild(name); row.appendChild(placeholder); card.appendChild(row);
+    });
+    gc.appendChild(card);
+  }
+}
+
+function renderGroupMatches(){
+  const el = document.getElementById('groupMatches');
+  el.innerHTML='';
+  groupMatches.forEach(m=>{
+    const div = document.createElement('div'); div.className='match';
+    const teams = document.createElement('div'); teams.className='teams';
+    const left = document.createElement('div'); left.textContent = m.home;
+    const mid = document.createElement('div'); mid.textContent = ' vs ';
+    const right = document.createElement('div'); right.textContent = m.away;
+    teams.appendChild(left); teams.appendChild(mid); teams.appendChild(right);
+    div.appendChild(teams);
+
+    const controls = document.createElement('div'); controls.className='controls';
+    // Quick buttons: home win, draw, away win
+    const b1 = document.createElement('button'); b1.className='small'; b1.textContent=(LANG==='EN'?'Home':'فوز الأول');
+    b1.onclick = ()=>{m.homeScore=1; m.awayScore=0; m.result='H'; renderGroupMatches();}
+    const b2 = document.createElement('button'); b2.className='small'; b2.textContent=(LANG==='EN'?'Draw':'تعادل');
+    b2.onclick = ()=>{m.homeScore=1; m.awayScore=1; m.result='D'; renderGroupMatches();}
+    const b3 = document.createElement('button'); b3.className='small'; b3.textContent=(LANG==='EN'?'Away':'فوز الثاني');
+    b3.onclick = ()=>{m.homeScore=0; m.awayScore=1; m.result='A'; renderGroupMatches();}
+
+    // Score inputs
+    const si1 = document.createElement('input'); si1.type='number'; si1.min=0; si1.value = m.homeScore!==null?m.homeScore:'';
+    si1.onchange = ()=>{m.homeScore = parseInt(si1.value)||0; if(m.awayScore!==null)m.result = m.homeScore>m.awayScore?'H':(m.homeScore<m.awayScore?'A':'D'); renderGroupMatches();}
+    const si2 = document.createElement('input'); si2.type='number'; si2.min=0; si2.value = m.awayScore!==null?m.awayScore:'';
+    si2.onchange = ()=>{m.awayScore = parseInt(si2.value)||0; if(m.homeScore!==null)m.result = m.homeScore>m.awayScore?'H':(m.homeScore<m.awayScore?'A':'D'); renderGroupMatches();}
+
+    controls.appendChild(b1); controls.appendChild(b2); controls.appendChild(b3);
+    controls.appendChild(si1); controls.appendChild(si2);
+    div.appendChild(controls);
+
+    // current selection
+    const info = document.createElement('div'); info.className='small'; info.style.marginLeft='8px';
+    if(m.result){
+      info.textContent = (m.homeScore)+' - '+(m.awayScore)+'  ('+(m.result==='H'?(LANG==='EN'?'Home win':'فوز ال'));
+      info.textContent = m.homeScore+' - '+m.awayScore;
+    } else info.textContent = (LANG==='EN'?'No prediction':'لا يوجد توقع');
+    div.appendChild(info);
+
+    el.appendChild(div);
+  });
+}
+
+// compute standings for each group
+function computeStandings(){
+  const standings = {};
+  // init
+  for(const g in GROUPS){
+    standings[g]=GROUPS[g].map(name=>({team:name,pts:0,gd:0,gf:0,ga:0,group:g}));
+  }
+  groupMatches.forEach(m=>{
+    if(m.homeScore===null || m.awayScore===null) return; // skip
+    let h = standings[m.group].find(x=>x.team===m.home);
+    let a = standings[m.group].find(x=>x.team===m.away);
+    h.gf += m.homeScore; h.ga += m.awayScore; h.gd = h.gf - h.ga;
+    a.gf += m.awayScore; a.ga += m.homeScore; a.gd = a.gf - a.ga;
+    if(m.homeScore>m.awayScore){h.pts+=3;}
+    else if(m.homeScore<m.awayScore){a.pts+=3;} else {h.pts+=1; a.pts+=1;}
+  });
+  // sort each group
+  for(const g in standings){
+    standings[g].sort((x,y)=>{
+      if(y.pts!==x.pts) return y.pts-x.pts;
+      if(y.gd!==x.gd) return y.gd-x.gd;
+      if(y.gf!==x.gf) return y.gf-x.gf;
+      return x.team.localeCompare(y.team);
+    });
+  }
+  return standings;
+}
+
+// pick best 4 thirds across groups
+function bestFourThirds(standings){
+  const thirds = [];
+  for(const g in standings){
+    const third = standings[g][2];
+    if(third) thirds.push(third);
+  }
+  thirds.sort((x,y)=>{ if(y.pts!==x.pts) return y.pts-x.pts; if(y.gd!==x.gd) return y.gd-x.gd; if(y.gf!==x.gf) return y.gf-x.gf; return x.team.localeCompare(y.team);});
+  return thirds.slice(0,4);
+}
+
+// build knockout bracket mapping according to the image/system
+function buildBracket(standings){
+  // first determine qualifiers
+  const qual = {1:{},2:{}}; // qual[1][g] = team finishing 1st etc.
+  for(const g in standings){
+    qual[1][g] = standings[g][0]?standings[g][0].team:null;
+    qual[2][g] = standings[g][1]?standings[g][1].team:null;
+  }
+  const best3 = bestFourThirds(standings); // array of objects
+  // We'll need to determine which groups provided best 3s and map accordingly. For simplicity
+  // we follow mapping from user's image. The real tournament mapping depends on which groups are the best thirds.
+  // The mapping in the image: QF slots with placeholders of "best third from certain groups".
+
+  // Prepare a helper to pick the best third that belongs to one of allowed groups (there can be ties — we assume the sorted list handles tie-breakers)
+  function pickBestFrom(allowed){
+    for(const b of best3){ if(allowed.includes(b.group)) return b.team; }
+    // fallback: any available
+    return best3.length?best3[0].team:null;
+  }
+
+  const B = (g)=>(qual[1][g]);
+  const T = (g)=>(qual[2][g]);
+
+  // Map QFs as described in earlier analysis
+  const QF = {};
+  QF[1] = {home: B('D'), away: pickBestFrom(['B','E','F'])};
+  QF[2] = {home: T('A'), away: T('C')};
+  QF[3] = {home: B('A'), away: pickBestFrom(['C','D','E'])};
+  QF[4] = {home: T('B'), away: T('F')};
+  QF[5] = {home: B('B'), away: pickBestFrom(['A','C','D'])};
+  QF[6] = {home: B('F'), away: T('E')};
+  QF[7] = {home: B('E'), away: T('D')};
+  QF[8] = {home: B('C'), away: pickBestFrom(['A','B','F'])};
+
+  // Initialize knockout state structure
+  knockout = {QF,QFResults:{},SF:{},Final:{}};
+  // prepare bracket display
+  renderBracket();
+}
+
+function renderBracket(){
+  const container = document.getElementById('bracket'); container.innerHTML='';
+  // 4 columns: QFs, SFs, Final, Winner
+  const qfCol = document.createElement('div'); qfCol.className='round'; const sfCol = document.createElement('div'); sfCol.className='round'; const finCol = document.createElement('div'); finCol.className='round'; const winCol = document.createElement('div'); winCol.className='round';
+
+  qfCol.innerHTML='<h4 class="small">Quarter-finals</h4>';
+  for(let i=1;i<=8;i++){
+    const s = document.createElement('div'); s.className='slot';
+    const slot = knockout.QF[i];
+    s.innerHTML = <div style="font-weight:700">QF${i}</div><div class="small">${slot.home||'TBD'} vs ${slot.away||'TBD'}</div>;
+    // quick pick buttons for who wins
+    const bHome = document.createElement('button'); bHome.className='small'; bHome.textContent='Home'; bHome.onclick=()=>{knockout.QFResults['QF'+i] = {winner:slot.home,loser:slot.away}; renderBracket();}
+    const bAway = document.createElement('button'); bAway.className='small'; bAway.textContent='Away'; bAway.onclick=()=>{knockout.QFResults['QF'+i] = {winner:slot.away,loser:slot.home}; renderBracket();}
+    s.appendChild(bHome); s.appendChild(bAway);
+    qfCol.appendChild(s);
+  }
+
+  sfCol.innerHTML='<h4 class="small">Semi-finals</h4>';
+  // SF1: QF1 vs QF2
+  for(let si=1;si<=4;si++){
+    const s = document.createElement('div'); s.className='slot';
+    const leftQ = 'QF'+((si-1)*2+1), rightQ = 'QF'+((si-1)*2+2);
+    const leftW = knockout.QFResults[leftQ]?knockout.QFResults[leftQ].winner:'TBD';
+    const rightW = knockout.QFResults[rightQ]?knockout.QFResults[rightQ].winner:'TBD';
+    s.innerHTML = <div style="font-weight:700">SF${si}</div><div class="small">${leftW} vs ${rightW}</div>;
+    const bL = document.createElement('button'); bL.className='small'; bL.textContent='Home'; bL.onclick=()=>{knockout.SF['SF'+si]={winner:leftW,loser:rightW}; renderBracket();}
+    const bR = document.createElement('button'); bR.className='small'; bR.textContent='Away'; bR.onclick=()=>{knockout.SF['SF'+si]={winner:rightW,loser:leftW}; renderBracket();}
+    s.appendChild(bL); s.appendChild(bR);
+    sfCol.appendChild(s);
+  }
+
+  finCol.innerHTML='<h4 class="small">Final</h4>';
+  // For final, we'll use SF1 vs SF2 winners (simplified: show two finals slots for top half and bottom half)
+  const finalSlot = document.createElement('div'); finalSlot.className='slot';
+  const sf1w = knockout.SF['SF1']?knockout.SF['SF1'].winner:'TBD';
+  const sf2w = knockout.SF['SF2']?knockout.SF['SF2'].winner:'TBD';
+  finalSlot.innerHTML = <div style="font-weight:700">Final</div><div class="small">${sf1w} vs ${sf2w}</div>;
+  const bf = document.createElement('button'); bf.className='small'; bf.textContent='Home'; bf.onclick=()=>{knockout.Final={winner:sf1w,loser:sf2w}; renderBracket();}
+  const af = document.createElement('button'); af.className='small'; af.textContent='Away'; af.onclick=()=>{knockout.Final={winner:sf2w,loser:sf1w}; renderBracket();}
+  finalSlot.appendChild(bf); finalSlot.appendChild(af);
+  finCol.appendChild(finalSlot);
+
+  winCol.innerHTML='<h4 class="small">Champion</h4>';
+  const champion = document.createElement('div'); champion.className='slot'; champion.style.fontSize='16px';
+  champion.textContent = knockout.Final && knockout.Final.winner?knockout.Final.winner:'TBD';
+  winCol.appendChild(champion);
+
+  container.appendChild(qfCol); container.appendChild(sfCol); container.appendChild(finCol); container.appendChild(winCol);
+}
+
+// Save current prediction set to Google Sheets via POST
+async function savePredictions(){
+  if(!visitor.name) return alert(LANG==='EN'? 'Enter your name first':'أدخل اسمك أولاً');
+  const standings = computeStandings();
+  const best3 = bestFourThirds(standings);
+  // prepare payload
+  const payload = {visitor,standings:JSON.stringify(standings),groupMatches,knockout,ts:new Date().toISOString()};
+  if(GOOGLE_SCRIPT_URL==="REPLACE_WITH_YOUR_GOOGLE_SCRIPT_WEBAPP_URL"){
+    alert(LANG==='EN'? 'Replace the GOOGLE_SCRIPT_URL in the HTML with your Apps Script Web App URL to enable saving.':'ضع رابط Google Script في أعلى الملف لتمكين الحفظ.');
+    return;
+  }
+  try{
+    const res = await fetch(GOOGLE_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(res.ok) alert(LANG==='EN'? 'Saved! Your prediction has been recorded.':'تم الحفظ!');
+    else alert('Save failed');
+  }catch(e){console.error(e);alert('Save error')}
+}
+
+// UI wiring
+document.getElementById('langBtn').onclick = ()=>{LANG = LANG==='EN'?'AR':'EN'; document.getElementById('langBtn').textContent = LANG==='EN'?'AR':'EN'; applyLanguage();}
+function applyLanguage(){
+  if(LANG==='EN'){
+    document.getElementById('title').textContent='AFCON 2025 Predictor';
+    document.getElementById('subtitle').textContent='Predict from groups to final — Arabic & English';
+    document.getElementById('welcome').textContent='Welcome — توقع البطولة';
+    document.getElementById('desc').textContent='Enter your name, predict group matches (quick buttons) then move to knockouts. All data is saved privately to the organizer (Google Sheet).';
+    document.getElementById('startBtn').textContent='Start Predicting';
+    document.getElementById('note').textContent='Your predictions are private — only the organizer sees them.';
+    document.getElementById('grpTitle').textContent='Group Stage — مرحلة المجموعات';
+    document.getElementById('koTitle').textContent='Knockouts — نظام الأدوار';
+    document.getElementById('toKnockouts').textContent='Proceed to Knockouts';
+    document.getElementById('saveBtn').textContent='Save to Sheet';
+  } else {
+    document.getElementById('title').textContent='متوقع كأس إفريقيا 2025';
+    document.getElementById('subtitle').textContent='توقع النتائج من المجموعات إلى النهائي — عربي & English';
+    document.getElementById('welcome').textContent='مرحبا — توقع البطولة';
+    document.getElementById('desc').textContent='اكتب اسمك، توقع مباريات المجموعات بسرعة ثم انتقل للأدوار الإقصائية. التوقعات تخزن بشكل خاص في Google Sheet.';
+    document.getElementById('startBtn').textContent='ابدأ التوقع';
+    document.getElementById('note').textContent='توقعات الزوار خاصة — المنظم فقط يرى البيانات.';
+    document.getElementById('grpTitle').textContent='مرحلة المجموعات';
+    document.getElementById('koTitle').textContent='الأدوار الاقصائية';
+    document.getElementById('toKnockouts').textContent='الانتقال للأدوار';
+    document.getElementById('saveBtn').textContent='حفظ في الـSheet';
+  }
+  renderGroups(); renderGroupMatches(); renderBracket();
+}
+
+// start button
+document.getElementById('startBtn').onclick = ()=>{
+  const v = document.getElementById('visitorName" placeholder="Your Name"><br><label>Email:</label><input type="email" id="visitorEmail"').value.trim();
+  if(!v){ alert(LANG==='EN'? 'Please enter your name':'المرجو إدخال اسمك'); return; }
+  visitor.name = v; visitor.lang = LANG;
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('predictSection').classList.remove('hidden');
+}
+
+// proceed to knockouts: compute standings and build bracket
+document.getElementById('toKnockouts').onclick = ()=>{
+  const standings = computeStandings();
+  // check that all matches have scores
+  const incomplete = groupMatches.some(m=>m.homeScore===null || m.awayScore===null);
+  if(incomplete && !confirm(LANG==='EN'? 'Some group match scores are empty — continue anyway?':'بعض نتائج المجموعات فارغة — المتابعة؟')) return;
+  buildBracket(standings);
+}
+
+// save button
+document.getElementById('saveBtn').onclick = ()=>{ savePredictions(); }
+
+// init
+generateGroupMatches(); applyLanguage();
+</script></body>
+</html>
